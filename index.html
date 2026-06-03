@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบประเมินผลโครงการ - ชมรม STRONG สุรินทร์</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>body { font-family: 'Sarabun', sans-serif; }</style>
+</head>
+<body class="bg-slate-100 min-h-screen text-slate-800">
+
+  <div class="max-w-md mx-auto bg-white min-h-screen shadow-lg flex flex-col justify-between">
+    <header class="bg-sky-700 text-white p-6 text-center rounded-b-2xl shadow-md">
+      <h1 class="text-xl font-bold">ชมรม STRONG จิตพอเพียงต้านทุจริต</h1>
+      <p class="text-sm text-sky-100 mt-1">ระบบประเมินผลภาคีเครือข่าย จ.สุรินทร์</p>
+    </header>
+
+    <main class="p-6 flex-grow" id="app-body">
+      <!-- หน้าโหลดแรกเริ่ม -->
+      <div id="view-loading" class="text-center py-12">
+        <p class="text-sm text-slate-500 animate-pulse">กำลังเชื่อมต่อฐานข้อมูลระบบ...</p>
+      </div>
+
+      <!-- หน้าจอที่ ๑: ลงทะเบียนเข้าสู่ระบบ -->
+      <div id="view-login" class="space-y-4 hidden">
+        <div class="bg-sky-50 border-l-4 border-sky-600 p-4 rounded mb-6">
+          <p class="text-sm text-sky-700 font-semibold" id="mode-text">กำลังโหลดโหมดระบบ...</p>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div class="col-span-1">
+            <label class="block text-sm font-medium mb-1">คำนำหน้า</label>
+            <select id="input-prefix" class="w-full border border-slate-300 p-3 rounded-lg text-sm bg-white">
+              <option value="นาย ">นาย</option>
+              <option value="นาง ">นาง</option>
+              <option value="นางสาว ">นางสาว</option>
+              <option value="ดร.">ดร.</option>
+              <option value="other">อื่น ๆ..</option>
+            </select>
+          </div>
+          <div class="col-span-2">
+            <label class="block text-sm font-medium mb-1">ชื่อ - นามสกุล</label>
+            <input type="text" id="input-name" class="w-full border border-slate-300 p-3 rounded-lg text-sm" placeholder="เช่น นคร เจือจันทร์">
+          </div>
+        </div>
+        <div id="div-other-prefix" class="hidden">
+          <label class="block text-sm font-medium mb-1">ระบุคำนำหน้าอื่น ๆ</label>
+          <input type="text" id="input-other-prefix" class="w-full border border-slate-300 p-3 rounded-lg text-sm" placeholder="เช่น ว่าที่ ร.ต.">
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">เบอร์โทรศัพท์ (10 หลัก)</label>
+          <input type="text" id="input-phone" maxlength="10" class="w-full border border-slate-300 p-3 rounded-lg text-sm" placeholder="เช่น 0812345678">
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">อำเภอ</label>
+          <input type="text" id="input-area" class="w-full border border-slate-300 p-3 rounded-lg text-sm" placeholder="เช่น เมืองสุรินทร์">
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">ตำแหน่งในชุมชน</label>
+          <input type="text" id="input-role" class="w-full border border-slate-300 p-3 rounded-lg text-sm" placeholder="เช่น แกนนำชุมชน">
+        </div>
+        <button onclick="handleLogin()" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-3 px-4 rounded-lg mt-4 text-sm">เข้าสู่แบบทดสอบ</button>
+      </div>
+
+      <!-- หน้าจอที่ ๒: ทำแบบทดสอบ -->
+      <div id="view-quiz" class="hidden space-y-6">
+        <h2 class="text-lg font-bold text-sky-800 border-b pb-2" id="quiz-title">แบบทดสอบความรู้</h2>
+        <div id="quiz-container" class="space-y-4"></div>
+        <button onclick="processQuizSelection()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-lg text-sm">ส่งคำตอบ</button>
+      </div>
+
+      <!-- หน้าจอที่ ๓: แบบประเมินความพึงพอใจ -->
+      <div id="view-satisfaction" class="hidden space-y-6">
+        <h2 class="text-lg font-bold text-sky-800 border-b pb-2 text-center">แบบประเมินความพึงพอใจโครงการ</h2>
+        <div class="space-y-5">
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <p class="font-semibold text-sm mb-3">1. ด้านวิทยากร</p>
+            <div class="flex justify-between items-center px-2 text-xs">
+              <label><input type="radio" name="sat1" value="5" checked><br>5</label>
+              <label><input type="radio" name="sat1" value="4"><br>4</label>
+              <label><input type="radio" name="sat1" value="3"><br>3</label>
+              <label><input type="radio" name="sat1" value="2"><br>2</label>
+              <label><input type="radio" name="sat1" value="1"><br>1</label>
+            </div>
+          </div>
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <p class="font-semibold text-sm mb-3">2. ด้านเนื้อหาและกิจกรรมกลุ่ม</p>
+            <div class="flex justify-between items-center px-2 text-xs">
+              <label><input type="radio" name="sat2" value="5" checked><br>5</label>
+              <label><input type="radio" name="sat2" value="4"><br>4</label>
+              <label><input type="radio" name="sat2" value="3"><br>3</label>
+              <label><input type="radio" name="sat2" value="2"><br>2</label>
+              <label><input type="radio" name="sat2" value="1"><br>1</label>
+            </div>
+          </div>
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <p class="font-semibold text-sm mb-3">3. ด้านสถานที่และอาหาร</p>
+            <div class="flex justify-between items-center px-2 text-xs">
+              <label><input type="radio" name="sat3" value="5" checked><br>5</label>
+              <label><input type="radio" name="sat3" value="4"><br>4</label>
+              <label><input type="radio" name="sat3" value="3"><br>3</label>
+              <label><input type="radio" name="sat3" value="2"><br>2</label>
+              <label><input type="radio" name="sat3" value="1"><br>1</label>
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">ข้อเสนอแนะเพิ่มเติม</label>
+            <textarea id="txt-suggestion" class="w-full border border-slate-300 p-3 rounded-lg text-sm" rows="3"></textarea>
+          </div>
+        </div>
+        <button onclick="submitPostAndSatisfaction()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-lg text-sm">ส่งแบบประเมินเสร็จสิ้น</button>
+      </div>
+
+      <!-- หน้าจอที่ ๔: สำเร็จกิจกรรม -->
+      <div id="view-success" class="hidden text-center py-12 space-y-4">
+        <div class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-4xl font-bold">✓</div>
+        <h2 class="text-xl font-bold text-slate-800">บันทึกข้อมูลสำเร็จ</h2>
+        <p class="text-slate-600 text-sm px-4" id="success-message">ขอบพระคุณในพลังความร่วมมือครับ</p>
+      </div>
+    </main>
+
+    <footer class="bg-slate-200 text-center p-3 text-xs text-slate-500 border-t border-slate-300">
+      สพป.สุรินทร์ เขต 3 x ชมรม STRONG สุรินทร์ © 2569
+    </footer>
+  </div>
+
+  <script>
+    // 🚩 ⚠️ ตรงนี้สำคัญมาก: ให้คุณนครนำลิงก์ Web App URL จากขั้นตอนที่ 1 มาวางแทนที่เครื่องหมายคำพูดนี้ครับ
+    const BACKEND_URL = "https://script.google.com/macros/s/xxxx/exec";
+
+    const questionsBank = [
+      { q: "1. ตามแนวคิดโมเดล STRONG คำว่า 'ตื่นรู้ (Realize)' ของภาคีเครือข่ายภาคประชาชน หมายถึงข้อใดชัดเจนที่สุด", a: ["การท่องจำมาตรากฎหมาย ป.ป.ช. ได้อย่างแม่นยำ", "การพบเห็นความผิดปกติในชุมชนแล้วรีบโพสต์ลงเฟซบุ๊กส่วนตัว", "ความเข้าใจว่าเงินงบประมาณคือเงินภาษีของเรา และความเสียหายส่งผลกระทบต่อเราโดยตรง", "การปล่อยให้เป็นหน้าที่ของเจ้าหน้าที่รัฐ"], correct: 2 },
+      { q: "2. การที่แกนนำชุมชนไม่ยอมรับของขวัญหรือเงินสินบนจากผู้รับเหมาก่อสร้างถนนในหมู่บ้าน ตรงกับหลักการใดในโมเดล STRONG", a: ["S - Sufficient (ความพอเพียง / ซื่อสัตย์สุจริต)", "T - Transparency (ความโปร่งใส)", "G - Knowledge (ความรู้)", "N - Generosity (ความเอื้ออาทร)"], correct: 0 },
+      { q: "3. 'ความเอื้ออาทร (Generosity)' ในบริบทของชมรม STRONG ต้านทุจริต หมายถึงข้อใด", a: ["การช่วยเหลือผู้รับเหมาที่ทำงานไม่เสร็จเพราะสงสาร", "การร่วมมือกันพิทักษ์ผลประโยชน์และทรัพย์สินส่วนรวม เพื่ออนาคตของคนในชุมชน", "การให้อภัยเจ้าหน้าที่ที่โกงกินเพราะถือว่าเป็นคนบ้านเดียวกัน", "การแบ่งปันเงินสวัสดิการให้เฉพาะคนที่มาช่วยงานชมรม"], correct: 1 },
+      { q: "4. (กรณีศึกษา: อาหารกลางวัน) หากท่านเดินไปดูโรงอาหารแล้วพบว่า เมนูอาหารของเด็กนักเรียนไม่ตรงกับที่ปิดประกาศไว้ และมีปริมาณน้อยมาก สิ่งแรกที่ภาคีเครือข่ายควรฉุกคิดคืออะไร", a: ["แม่ครัวอาจจะตื่นสายเลยทำไม่ทัน", "อาจเกิดความไม่โปร่งใสในการบริหารจัดการงบประมาณรายหัวอาหารกลางวัน", "เด็ก ๆ อาจจะไดเอท ไม่อยากกินเยอะ", "เป็นเรื่องภายในของโรงเรียน ชุมชนไม่ควรเข้าไปยุ่งเกี่ยว"], correct: 1 },
+      { q: "5. (กรณีศึกษา: นมโรงเรียน) ข้อใดคือจุดสังเกตเสี่ยงทุจริตในโครงการอาหารเสริม (นม) โรงเรียน", a: ["นมหมดอายุ หรือมีอาการบูดเน่าก่อนถึงมือเด็ก", "จำนวนกล่องนมที่จัดส่งจริงน้อยกว่าจำนวนวันที่เบิกจ่ายเงินในสัญญา", "นมถูกนำไปเก็บไว้ในที่ที่ไม่เหมาะสมจนเสื่อมสภาพ แต่มีการเซ็นรับงานครบถ้วน", "ถูกทุกข้อ"], correct: 3 },
+      { q: "6. (กรณีศึกษา: โครงสร้างพื้นฐาน) ถนนคอนกรีตในหมู่บ้านเพิ่งสร้างเสร็จได้เพียง ๒ เดือน แต่เกิดการแตกร้าวรุนแรงและทรุดตัว ท่านคิดว่าเกิดจากจุดเสี่ยงใดมากที่สุด", a: ["รถซาเล้งวิ่งผ่านบ่อยเกินไป", "ผู้รับเหมาลดสเปก บดอัดทางไม่ได้มาตรฐาน หรือผสมคอนกรีตไม่ได้สัดส่วนตามแบบ", "ฝนตกหนักในจังหวัดสุรินทร์เป็นเรื่องเหนือการควบคุม", "ดวงชะตาของหมู่บ้านไม่ดี"], correct: 1 },
+      { q: "7. (กรณีศึกษา: บัญชีนวัตกรรม) หากหน่วยงานท้องถิ่นจัดซื้อ 'เสาไฟโซลาร์เซลล์นวัตกรรม' ราคาต้นละหลายแสนบาทมาติดในทางเปลี่ยวที่ไม่มีคนเดิน และพังใช้งานไม่ได้ใน 1 เดือน จุดที่น่าสงสัยที่สุดคืออะไร", a: ["แดดเมืองสุรินทร์แรงเกินไปจนแผงวงจรไหม้", "การใช้ช่องว่างกฎหมายใช้วิธี 'เฉพาะเจาะจง' เพื่อล็อกสเปกสินค้าแพงเกินจริง", "ขโมยอาจจะมาแกะแบตเตอรี่ไป", "ชาวบ้านใช้ไฟไม่เป็นเอง"], correct: 1 },
+      { q: "8. (กรณีศึกษา: พัฒนาแหล่งน้ำ - ห้วยเสน่ง) ในโครงการขุดลอกแหล่งน้ำเพื่อป้องกันภัยแล้ง พฤติการณ์ใดที่สุ่มเสี่ยงต่อการทุจริตเชิงพื้นที่มากที่สุด", a: ["ขุดลอกลึกกว่าในแบบแปลนเพื่อให้ขังน้ำได้มากขึ้น", "นำดิน/ทรายที่ขุดจากงบหลวงไปขายให้เอกชนเพื่อประโยชน์ส่วนตัว โดยไม่มีการแจ้งจุดทิ้งดินตามสัญญา", "มีการติดตั้งป้ายโครงการขนาดใหญ่บอกราคากลางชัดเจน", "ชุมชนร่วมเป็นกรรมการตรวจรับพัสดุ"], correct: 1 },
+      { q: "9. (กรณีศึกษา: การบุกรุกที่สาธารณะ) ข้อใดถือเป็นพฤติการณ์ทุจริตเกี่ยวกับที่ดินสาธารณประโยชน์ที่เครือข่ายต้องช่วยจับตา", a: ["นายทุนเข้ามาล้อมรั้วฮุบทางสาธารณะที่ชาวบ้านเคยใช้ไปเป็นที่ส่วนตัว", "มีการออกเอกสารสิทธิ์ทับซ้อนที่ป่าชุมชนโดยได้รับความยินยอมจากเจ้าหน้าที่รัฐบางราย", "การลักลอบขุดหน้าดินของหลวงไปขาย", "ถูกทุกข้อ"], correct: 3 },
+      { q: "10. หากพบเห็นเจ้าหน้าที่รัฐเรียกรับเงินใต้โต๊ะ (สินบน) เพื่อแลกกับการอนุมัติโครงการ ควรส่งเรื่องให้หน่วยงานใดตรวจสอบโดยตรง", a: ["สำนักงานการตรวจเงินแผ่นดิน (สตง.)", "สำนักงานอัยการคุ้มครองสิทธิและช่วยเหลือทางกฎหมายฯ (สคช.)", "สำนักงาน ป.ป.ช.", "สำนักงานสถิติจังหวัด"], correct: 2 },
+      { q: "11. บทบาทหลักของ สำนักงานการตรวจเงินแผ่นดิน (สตง.) ที่ประชาชนควรรู้และใช้ประโยชน์คืออะไร", a: ["การจับคนทุจริตไปขังคุกทันที", "การตรวจสอบว่าเงินงบประมาณแผ่นดินถูกใช้จ่ายอย่างคุ้มค่า ถูกต้องตามระเบียบ และงานเสร็จจริงหรือไม่", "การว่าความในศาลแทนชาวบ้าน", "การแจกเงินอุดหนุนให้ชุมชนนำไปทำโครงการ"], correct: 1 },
+      { q: "12. หากภาคีเครือข่ายประชาชนลุกขึ้นมาสอดส่องการทุจริต แล้วถูกข่มขู่ หรือต้องการที่พึ่งทางกฎหมายใกล้ตัว ควรไปปรึกษาหน่วยงานใด", a: ["สำนักงานอัยการคุ้มครองสิทธิและช่วยเหลือทางกฎหมายและการบังคับคดีจังหวัดสุรินทร์ (สคช.)", "กรมโยธาธิการและผังเมือง", "ธนาคารแห่งประเทศไทย", "สรรพากรจังหวัด"], correct: 0 },
+      { q: "13. สิ่งใดที่ระเบียบกฎหมายปัจจุบัน 'อนุญาตและสนับสนุน' ให้ประชาชนทำได้ในการตรวจรับงานก่อสร้างของท้องถิ่น", a: ["การเข้าไปทุบทำลายสิ่งก่อสร้างที่ไม่ถูกใจ", "การขอตรวจดูป้ายโครงการ แบบแปลน (BOM) และร่วมเป็นกรรมการภาคประชาชนในการตรวจรับงาน", "การเรียกเก็บเงินค่าปรับจากผู้รับเหมาเข้ากระเป๋าตัวเอง", "การสั่งให้ผู้รับเหมาหยุดทำงานทันทีโดยไม่ต้องบอกหน่วยงานรัฐ"], correct: 1 },
+      { q: "14. ช่องทางดิจิทัลใดในปัจจุบันที่ ป.ป.ช. พัฒนาขึ้นเพื่อให้ประชาชนใช้ตรวจสอบและแจ้งเบาะแสทุจริตได้ง่ายผ่านมือถือ", a: ["แอปพลิเคชัน Facebook", "แอปพลิเคชัน TACH (ระบบสารสนเทศต้านทุจริต)", "แอปพลิเคชัน Krungthai NEXT", "แอปพลิเคชัน TikTok"], correct: 1 },
+      { q: "15. การทำหน้าที่เป็น 'เครือข่ายตาสับปะรด' ที่ปลอดภัยและมีประสิทธิภาพที่สุด ควรทำอย่างไร", a: ["ลุยเดี่ยวเข้าไปถ่ายรูปและปะทะคารมกับผู้รับเหมาด้วยตนเอง", "แอบเก็บข้อมูล หลักฐาน ภาพถ่ายที่ชัดเจน แล้วแจ้งผ่านช่องทางที่เป็นทางการของ ป.ป.ช. หรือชมรม STRONG", "เพิกเฉยไม่สนใจเพราะกลัวอันตราย โดยไม่บอกใครเลย", "นำเรื่องไปเล่าในร้านกาแฟชวนคนนินทาแต่ไม่ส่งเรื่องเข้าระเบียบตรวจสอบ"], correct: 1 }
+    ];
+
+    let userState = { name: "", phone: "", area: "", role: "", mode: "PRE", score: 0, answers: [] };
+
+    // รันตรวจจับการดึงพารามิเตอร์โหมดอัจฉริยะผ่าน URL ของ GitHub (?v=post)
+    window.onload = function() {
+      const urlParams = new URLSearchParams(window.location.search);
+      let pageParam = urlParams.get('v');
+      userState.mode = (pageParam && pageParam.toUpperCase() === 'POST') ? 'POST' : 'PRE';
+
+      // ดึงสเตตัสยืนยันระบบจาก Google Sheets อีกชั้นหนึ่งเพื่อเช็กสิทธิ์แบบสากล
+      fetch(BACKEND_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "getMode" })
+      })
+      .then(res => res.json())
+      .then(data => {
+        document.getElementById('view-loading').classList.add('hidden');
+        document.getElementById('view-login').classList.remove('hidden');
+        
+        if (userState.mode === 'PRE') {
+          document.getElementById('mode-text').innerText = '✦ รอบปัจจุบัน: แบบทดสอบก่อนการอบรม (Pre-Test)';
+        } else {
+          document.getElementById('mode-text').innerText = '✦ รอบปัจจุบัน: แบบทดสอบหลังการอบรม และประเมินความพึงพอใจ';
+        }
+      });
+
+      document.getElementById('input-prefix').addEventListener('change', function() {
+        if(this.value === 'other') {
+          document.getElementById('div-other-prefix').classList.remove('hidden');
+        } else {
+          document.getElementById('div-other-prefix').classList.add('hidden');
+        }
+      });
+    };
+
+    function handleLogin() {
+      let prefix = document.getElementById('input-prefix').value;
+      const name = document.getElementById('input-name').value;
+      const phone = document.getElementById('input-phone').value;
+      const area = document.getElementById('input-area').value;
+      const role = document.getElementById('input-role').value;
+      
+      if(prefix === 'other') {
+        prefix = document.getElementById('input-other-prefix').value + " ";
+      }
+      if(!name || phone.length < 10 || !area || !role) {
+        alert('กรุณากรอกข้อมูลส่วนตัวให้ครบถ้วนทุกช่องครับ');
+        return;
+      }
+      
+      document.getElementById('app-body').style.opacity = '0.5';
+      
+      fetch(BACKEND_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "verify", prefix: prefix, name: name, phone: phone, area: area, role: role })
+      })
+      .then(res => res.json())
+      .then(response => {
+        document.getElementById('app-body').style.opacity = '1';
+        if(response.success) {
+          userState.name = response.name;
+          userState.phone = response.phone;
+          userState.area = response.area;
+          userState.role = response.role;
+          initQuiz(); 
+        }
+      });
+    }
+
+    function initQuiz() {
+      document.getElementById('view-login').classList.add('hidden');
+      document.getElementById('view-quiz').classList.remove('hidden');
+      document.getElementById('quiz-title').innerText = userState.mode === 'PRE' ? 'แบบทดสอบก่อนการอบรม (Pre-Test)' : 'แบบทดสอบหลังการอบรม (Post-Test)';
+      
+      let html = "";
+      questionsBank.forEach((item, qIndex) => {
+        html += `<div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                  <p class="font-semibold text-sm mb-3 text-slate-800 leading-relaxed">${item.q}</p>
+                  <div class="space-y-2 text-xs">`;
+        item.a.forEach((ans, aIndex) => {
+          html += `<label class="flex items-start gap-2 p-3 bg-white rounded-lg border border-slate-200 cursor-pointer hover:bg-sky-50 transition">
+                    <input type="radio" name="question-${qIndex}" value="${aIndex}" class="mt-0.5 h-4 w-4 text-sky-600">
+                    <span class="text-slate-700">${ans}</span>
+                  </label>`;
+        });
+        html += `</div></div>`;
+      });
+      document.getElementById('quiz-container').innerHTML = html;
+      window.scrollTo(0, 0);
+    }
+
+    function processQuizSelection() {
+      let score = 0;
+      let answersArr = [];
+      let allAnswered = true;
+
+      questionsBank.forEach((item, qIndex) => {
+        const selected = document.querySelector(`input[name="question-${qIndex}"]:checked`);
+        if(!selected) { allAnswered = false; } else {
+          let ansVal = parseInt(selected.value);
+          answersArr.push(ansVal);
+          if(ansVal === item.correct) score++;
+        }
+      });
+
+      if(!allAnswered) { alert('กรุณาทำแบบทดสอบให้ครบทั้ง 15 ข้อก่อนส่งคำตอบครับ'); return; }
+      userState.score = score;
+      userState.answers = answersArr;
+
+      if(userState.mode === 'PRE') {
+        sendDataToGoogle();
+      } else {
+        document.getElementById('view-quiz').classList.add('hidden');
+        document.getElementById('view-satisfaction').classList.remove('hidden');
+        window.scrollTo(0, 0);
+      }
+    }
+
+    function submitPostAndSatisfaction() {
+      const sat1 = document.querySelector('input[name="sat1"]:checked').value;
+      const sat2 = document.querySelector('input[name="sat2"]:checked').value;
+      const sat3 = document.querySelector('input[name="sat3"]:checked').value;
+      const suggestion = document.getElementById('txt-suggestion').value;
+
+      userState.satisfaction = [parseInt(sat1), parseInt(sat2), parseInt(sat3)];
+      userState.suggestion = suggestion;
+      sendDataToGoogle();
+    }
+
+    function sendDataToGoogle() {
+      document.getElementById('app-body').style.opacity = '0.5';
+      fetch(BACKEND_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "submit", payload: userState })
+      })
+      .then(res => res.json())
+      .then(res => {
+        document.getElementById('app-body').style.opacity = '1';
+        if(res.success) {
+          document.getElementById('view-quiz').classList.add('hidden');
+          document.getElementById('view-satisfaction').classList.add('hidden');
+          if(userState.mode === 'PRE') {
+            document.getElementById('success-message').innerText = "ท่านได้ทำแบบทดสอบก่อนการอบรม (Pre-Test) เสร็จสิ้นเรียบร้อยแล้ว ชมรม STRONG ขอขอบคุณครับ";
+          } else {
+            document.getElementById('success-message').innerText = "ท่านได้ทำแบบทดสอบหลังการอบรมและประเมินโครงการเสร็จสมบูรณ์แล้ว คะแนนสอบรอบนี้ของท่านคือ " + userState.score + " / 15 คะแนน ขอขอบพระคุณครับ";
+          }
+          document.getElementById('view-success').classList.remove('hidden');
+        } else { alert('เกิดข้อผิดพลาด: ' + res.message); }
+      });
+    }
+  </script>
+</body>
+</html>
